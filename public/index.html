@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ViceOnline ELF Configurator</title>
+  <link rel="stylesheet" href="/styles.css">
+  <script type="module" src="/app.mjs"></script>
+</head>
+<body>
+  <main class="page">
+    <header>
+      <div class="badge">VICEONLINE TOOLS</div>
+      <h1>Connect your loader.</h1>
+      <p class="intro">Create a LeonidaLoader ELF configured for your own ViceOnline server.</p>
+      <p class="privacy"><span aria-hidden="true">●</span> Your ELF is processed in this browser. Your private key is never needed.</p>
+    </header>
+
+    <form id="form" novalidate>
+      <section class="card">
+        <div class="step">01</div>
+        <div class="section-content">
+          <h2>Choose your original loader</h2>
+          <p>Supported: the original <strong>LeonidaLoader v0.6</strong> build. The file is checked before it is changed.</p>
+          <label class="file-picker" for="elf"><span>Choose ELF file</span><input id="elf" type="file" accept=".elf,application/octet-stream" required></label>
+          <p id="file-name" class="caption">No file selected</p>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="step">02</div>
+        <div class="section-content">
+          <h2>Add your server</h2>
+          <p>Get your server's public key by running this command on your VPS:</p>
+          <div class="command-box">
+            <code id="ssh-command">docker exec viceonline-server cat /data/server-public.json | jq -r .publicKey</code>
+            <button type="button" class="button secondary" id="copy-command">Copy command</button>
+          </div>
+          <p class="caption">Then paste the 64-character hex key below.</p>
+          <div class="fields">
+            <div><label for="address">Server address</label><input id="address" autocomplete="off" spellcheck="false" placeholder="your-server.com or 1.2.3.4" required><p class="caption">Enter an IPv4 address or hostname. Do not include https:// or a port.</p></div>
+            <div><label for="public-key">Server public key</label><input id="public-key" autocomplete="off" spellcheck="false" placeholder="Paste the 64-character hex key from your server" required><p class="caption">64 hexadecimal characters. Use the <strong>public</strong> key, never the private key.</p></div>
+          </div>
+          <div class="port-line"><span>Game port</span><strong>30227 / UDP</strong><span class="caption">Fixed in this loader</span></div>
+          <details id="advanced">
+            <summary>Hostname options</summary>
+            <p>If you enter a hostname, choose how it should be stored.</p>
+            <label class="radio"><input type="radio" name="mode" value="pinned" checked><span><strong>Resolve now and save the IPv4 address</strong><small>Recommended. Future DNS changes will not update this ELF.</small></span></label>
+            <label class="radio"><input type="radio" name="mode" value="domain"><span><strong>Keep the hostname in the ELF</strong><small>Experimental: hostname must fit 19 ASCII characters and has not been tested on PS5.</small></span></label>
+            <div id="fallback-group" hidden><label for="fallback">Fallback IPv4 <span class="optional">(optional, max 13 characters)</span></label><input id="fallback" autocomplete="off" placeholder="Leave blank to disable the fallback"><p class="caption">If DNS fails and no fallback is provided, connecting will fail. Do not use the old server's address.</p></div>
+          </details>
+        </div>
+      </section>
+
+      <section class="card final-card">
+        <div class="step">03</div>
+        <div class="section-content">
+          <h2>Create your ELF</h2>
+          <p>The original file stays unchanged. A configured copy will download to your computer.</p>
+          <button type="submit" class="button primary" id="generate">Create &amp; download ELF <span aria-hidden="true">→</span></button>
+          <div id="status" class="status" role="status" aria-live="polite" hidden></div>
+        </div>
+      </section>
+    </form>
+
+    <footer>Built for the original LeonidaLoader v0.6 build · Port 30227/UDP · PS5 multiplayer testing is still required</footer>
+  </main>
+</body>
+</html>
