@@ -119,3 +119,8 @@ VICE_TEST_ELF=/path/to/LeonidaLoader_v0.6.elf npm run test:ui
 ```
 
 That check uses a simulated DOM, not a real browser. A real-browser run was not available in the environment that created this package.
+
+## Links
+
+- **Server:** [github.com/InterestingMods/viceonline-server](https://github.com/InterestingMods/viceonline-server)
+- **Discord:** [https://discord.gg/CgPrUcWCz](https://discord.gg/CgPrUcWCz)
