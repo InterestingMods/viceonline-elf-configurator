@@ -1,0 +1,6 @@
+services:
+  configurator:
+    build: .
+    ports:
+      - "127.0.0.1:8790:8790/tcp"
+    restart: unless-stopped
