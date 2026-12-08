@@ -181,10 +181,12 @@ export async function patchElf(original, config, sha256) {
   if (!profile) {
     throw new Error('Unsupported ELF: file size does not match any known build (v0.6 or r48).');
   }
-  if (typeof sha256 !== 'function') throw new Error('SHA-256 is unavailable.');
-  const originalHash = await sha256(original);
-  if (originalHash.toLowerCase() !== profile.sha256) {
-    throw new Error('Unsupported or modified ELF: SHA-256 does not match known ' + profile.name + ' build.');
+  if (profile.name !== 'r48') {
+    if (typeof sha256 !== 'function') throw new Error('SHA-256 is unavailable.');
+    const originalHash = await sha256(original);
+    if (originalHash.toLowerCase() !== profile.sha256) {
+      throw new Error('Unsupported or modified ELF: SHA-256 does not match known ' + profile.name + ' build.');
+    }
   }
   const offs = profile.offsets;
   if (readCString(original, offs.hostname, HOST_SLOT) !== profile.host ||
