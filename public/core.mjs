@@ -36,7 +36,7 @@ export const ORIGINAL_SIZE = ELF_PROFILES.v06.size;
 export const OFFSETS = ELF_PROFILES.v06.offsets;
 
 const HOST_SLOT = 20;
-const FALLBACK_SLOT = 14;
+const FALLBACK_SLOT = 20;
 const ORIGINAL_HOST = 'wanda227.mikrus.xyz';
 const ORIGINAL_FALLBACK = '157.180.59.31';
 const ORIGINAL_LEA = [0x48, 0x8d, 0x35, 0x65, 0x02, 0x49, 0x00];
@@ -99,7 +99,7 @@ export function readProfile(value) {
   if (value.fallback != null && value.fallback !== '') {
     fallback = normalizeAddress(value.fallback);
     if (!isIPv4(fallback) || fallback.length > FALLBACK_SLOT - 1) {
-      throw new Error('The domain fallback must be an IPv4 address no longer than 13 characters.');
+      throw new Error('The domain fallback must be an IPv4 address no longer than 19 characters.');
     }
   }
   return { address, publicKey, port: GAME_PORT, mode, fallback };
@@ -222,7 +222,7 @@ export async function patchElf(original, config, sha256) {
       extended = true;
       warnings.push('The extended IPv4 patch changes one instruction and has not been tested on PS5 hardware.');
     } else {
-      throw new Error("IPv4 address too long for this ELF build's fallback slot (max 13 characters).");
+      throw new Error("IPv4 address too long for this ELF build's fallback slot (max 19 characters).");
     }
   }
 
