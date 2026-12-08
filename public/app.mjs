@@ -1,5 +1,5 @@
 import { GAME_PORT, isIPv4, makeSetupCode, normalizeAddress, normalizePublicKey,
-  parseSetupCode, patchElf, readProfile } from './core.mjs';
+  parseSetupCode, patchElf, readProfile, detectElfProfile } from './core.mjs';
 
 const $ = (id) => document.getElementById(id);
 const form = $('form');
@@ -77,7 +77,7 @@ form.addEventListener('submit', async (event) => {
     const result = await patchElf(new Uint8Array(await file.arrayBuffer()), profile, sha256);
     const hash = await sha256(result.bytes);
     if (revision !== startedAtRevision) throw new Error('Settings changed while preparing the file. Create it again.');
-    const filename = 'fLeonidaLoader_v0.6.1.elf';
+    const filename = result.profileName === 'r48' ? 'fLeonidaLoader_r48_ViceOnline.elf' : 'fLeonidaLoader_v0.6.1.elf';
     const url = URL.createObjectURL(new Blob([result.bytes], { type: 'application/octet-stream' }));
     const link = document.createElement('a');
     link.href = url; link.download = filename; document.body.appendChild(link); link.click(); link.remove();
