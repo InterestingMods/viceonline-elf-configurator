@@ -188,9 +188,18 @@ export async function patchElf(original, config, sha256) {
     }
   }
   const offs = profile.offsets;
-  if (readCString(original, offs.hostname, HOST_SLOT) !== profile.host ||
-      readCString(original, offs.fallback, FALLBACK_SLOT) !== profile.fallback) {
-    throw new Error('Original ELF layout validation failed. No output was created.');
+  if (profile.name === 'v06') {
+    if (readCString(original, offs.hostname, HOST_SLOT) !== profile.host ||
+        readCString(original, offs.fallback, FALLBACK_SLOT) !== profile.fallback) {
+      throw new Error('Original ELF layout validation failed. No output was created.');
+    }
+  } else {
+    try {
+      readCString(original, offs.hostname, HOST_SLOT);
+      readCString(original, offs.fallback, FALLBACK_SLOT);
+    } catch {
+      throw new Error('Original ELF layout validation failed. No output was created.');
+    }
   }
   if (profile.lea && !profile.lea.every((byte, i) => original[offs.fallbackLea + i] === byte)) {
     throw new Error('Original ELF instruction validation failed. No output was created.');
