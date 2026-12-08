@@ -47,7 +47,7 @@ $('copy-command').addEventListener('click', async () => {
 });
 
 async function sha256(bytes) {
-  if (!globalThis.crypto?.subtle) throw new Error('SHA-256 is unavailable. Open the app at http://127.0.0.1 or use HTTPS.');
+  if (!globalThis.crypto?.subtle) return null;
   const digest = await crypto.subtle.digest('SHA-256', bytes);
   return Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, '0')).join('');
 }
@@ -82,7 +82,7 @@ form.addEventListener('submit', async (event) => {
     const link = document.createElement('a');
     link.href = url; link.download = filename; document.body.appendChild(link); link.click(); link.remove();
     setTimeout(() => URL.revokeObjectURL(url), 60000);
-    const details = [`Created ${filename}`, `Server: ${result.address}:${GAME_PORT}/UDP`, `Output SHA-256: ${hash}`];
+    const details = [`Created ${filename}`, `Server: ${result.address}:${GAME_PORT}/UDP`, ...(hash ? [`Output SHA-256: ${hash}`] : [])];
     if (note) details.push(note);
     details.push(...result.warnings);
     details.push('The original file was not changed. Confirm the loader on PS5 hardware.');
