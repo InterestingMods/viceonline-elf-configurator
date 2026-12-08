@@ -213,7 +213,7 @@ export async function patchElf(original, config, sha256) {
   } else {
     if (!isIPv4(cfg.address)) throw new Error('Resolve the hostname to IPv4 before creating a pinned-address ELF.');
     if (cfg.address.startsWith('127.')) {
-      warnings.push('A 127.x.x.x address points to the PS5 itself, not your Linux computer. Use the server's LAN or public address.');
+      warnings.push("A 127.x.x.x address points to the PS5 itself, not your Linux computer. Use the server's LAN or public address.");
     }
     if (cfg.address.length <= FALLBACK_SLOT - 1) {
       fallback = cfg.address;
@@ -221,7 +221,7 @@ export async function patchElf(original, config, sha256) {
       extended = true;
       warnings.push('The extended IPv4 patch changes one instruction and has not been tested on PS5 hardware.');
     } else {
-      throw new Error('IPv4 address too long for this ELF build's fallback slot (max 13 characters).');
+      throw new Error("IPv4 address too long for this ELF build's fallback slot (max 13 characters).");
     }
   }
 
