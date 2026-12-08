@@ -1,21 +1,45 @@
-// The supported offsets and instruction bytes apply only to the exact SHA-256 below.
-export const ORIGINAL_SHA256 = 'c4024da2a8e6e1958fb61c83de31e1427ddce7d9740f81f20db515cd6a8dccf0';
-export const ORIGINAL_SIZE = 15808504;
 export const GAME_PORT = 30227;
-export const OFFSETS = Object.freeze({
-  publicKey: 0x4e7e40,
-  hostname: 0x4a3e51,
-  fallback: 0x4a6385,
-  fallbackLea: 0x16119,
-  fallbackDisplacement: 0x1611c,
+
+export const ELF_PROFILES = Object.freeze({
+  v06: Object.freeze({
+    sha256: 'c4024da2a8e6e1958fb61c83de31e1427ddce7d9740f81f20db515cd6a8dccf0',
+    size: 15808504,
+    offsets: Object.freeze({
+      publicKey: 0x4e7e40,
+      hostname: 0x4a3e51,
+      fallback: 0x4a6385,
+      fallbackLea: 0x16119,
+      fallbackDisplacement: 0x1611c,
+    }),
+    host: 'wanda227.mikrus.xyz',
+    fallback: '157.180.59.31',
+    lea: [0x48, 0x8d, 0x35, 0x65, 0x02, 0x49, 0x00],
+  }),
+  r48: Object.freeze({
+    sha256: '7ed2ffac44e4620cd51a903d36a184e52c32e8abe39bb8b970dcad492bb1a097',
+    size: 15841504,
+    offsets: Object.freeze({
+      publicKey: 0x4e8060,
+      hostname: 0x4a40ca,
+      fallback: 0x4a6641,
+      fallbackLea: null,
+      fallbackDisplacement: null,
+    }),
+    host: 'wanda227.mikrus.xyz',
+    fallback: '157.180.59.31',
+    lea: null,
+  }),
 });
+
+export const ORIGINAL_SHA256 = ELF_PROFILES.v06.sha256;
+export const ORIGINAL_SIZE = ELF_PROFILES.v06.size;
+export const OFFSETS = ELF_PROFILES.v06.offsets;
+
 const HOST_SLOT = 20;
 const FALLBACK_SLOT = 14;
 const ORIGINAL_HOST = 'wanda227.mikrus.xyz';
 const ORIGINAL_FALLBACK = '157.180.59.31';
 const ORIGINAL_LEA = [0x48, 0x8d, 0x35, 0x65, 0x02, 0x49, 0x00];
-// RIP after the LEA is 0x12120; the existing primary string is at VA 0x49fe51.
-// The new signed RIP-relative displacement is 0x49fe51 - 0x12120 = 0x48dd31.
 const EXTENDED_DISPLACEMENT = [0x31, 0xdd, 0x48, 0x00];
 const encoder = new TextEncoder();
 
@@ -144,65 +168,78 @@ function readCString(bytes, offset, size) {
   return new TextDecoder().decode(region.subarray(0, end));
 }
 
+export function detectElfProfile(bytes) {
+  if (!(bytes instanceof Uint8Array)) return null;
+  for (const [name, p] of Object.entries(ELF_PROFILES)) {
+    if (bytes.length === p.size) return { name, ...p };
+  }
+  return null;
+}
+
 export async function patchElf(original, config, sha256) {
-  if (!(original instanceof Uint8Array) || original.length !== ORIGINAL_SIZE) {
-    throw new Error('Unsupported ELF: the file size does not match the known original v0.6 build.');
+  const profile = detectElfProfile(original);
+  if (!profile) {
+    throw new Error('Unsupported ELF: file size does not match any known build (v0.6 or r48).');
   }
   if (typeof sha256 !== 'function') throw new Error('SHA-256 is unavailable.');
   const originalHash = await sha256(original);
-  if (originalHash.toLowerCase() !== ORIGINAL_SHA256) {
-    throw new Error('Unsupported or modified ELF: its SHA-256 does not match the known original v0.6 build.');
+  if (originalHash.toLowerCase() !== profile.sha256) {
+    throw new Error('Unsupported or modified ELF: SHA-256 does not match known ' + profile.name + ' build.');
   }
-  if (readCString(original, OFFSETS.hostname, HOST_SLOT) !== ORIGINAL_HOST ||
-      readCString(original, OFFSETS.fallback, FALLBACK_SLOT) !== ORIGINAL_FALLBACK ||
-      !ORIGINAL_LEA.every((byte, i) => original[OFFSETS.fallbackLea + i] === byte)) {
+  const offs = profile.offsets;
+  if (readCString(original, offs.hostname, HOST_SLOT) !== profile.host ||
+      readCString(original, offs.fallback, FALLBACK_SLOT) !== profile.fallback) {
     throw new Error('Original ELF layout validation failed. No output was created.');
   }
+  if (profile.lea && !profile.lea.every((byte, i) => original[offs.fallbackLea + i] === byte)) {
+    throw new Error('Original ELF instruction validation failed. No output was created.');
+  }
 
-  const profile = readProfile(config);
-  if (!profile.address) throw new Error('Enter the server address.');
+  const cfg = readProfile(config);
+  if (!cfg.address) throw new Error('Enter the server address.');
   const output = new Uint8Array(original);
   let extended = false;
   let fallback = '';
   const warnings = [];
 
-  if (profile.mode === 'domain') {
-    if (isIPv4(profile.address)) throw new Error('Runtime domain mode requires a hostname, not an IPv4 address.');
-    if (encoder.encode(profile.address).length > HOST_SLOT - 1) {
+  if (cfg.mode === 'domain') {
+    if (isIPv4(cfg.address)) throw new Error('Runtime domain mode requires a hostname, not an IPv4 address.');
+    if (encoder.encode(cfg.address).length > HOST_SLOT - 1) {
       throw new Error('Runtime domain mode supports hostnames of at most 19 ASCII characters. Use pinned IPv4 mode for longer names.');
     }
-    fallback = profile.fallback;
+    fallback = cfg.fallback;
     warnings.push('Runtime DNS mode has not been tested on PS5 hardware.');
     if (!fallback) warnings.push('No fallback IPv4 is configured; if DNS fails, the connection will fail.');
   } else {
-    if (!isIPv4(profile.address)) throw new Error('Resolve the hostname to IPv4 before creating a pinned-address ELF.');
-    if (profile.address.startsWith('127.')) {
-      warnings.push('A 127.x.x.x address points to the PS5 itself, not your Linux computer. Use the server’s LAN or public address.');
+    if (!isIPv4(cfg.address)) throw new Error('Resolve the hostname to IPv4 before creating a pinned-address ELF.');
+    if (cfg.address.startsWith('127.')) {
+      warnings.push('A 127.x.x.x address points to the PS5 itself, not your Linux computer. Use the server's LAN or public address.');
     }
-    if (profile.address.length <= FALLBACK_SLOT - 1) {
-      fallback = profile.address;
-    } else {
+    if (cfg.address.length <= FALLBACK_SLOT - 1) {
+      fallback = cfg.address;
+    } else if (offs.fallbackDisplacement != null) {
       extended = true;
       warnings.push('The extended IPv4 patch changes one instruction and has not been tested on PS5 hardware.');
+    } else {
+      throw new Error('IPv4 address too long for this ELF build's fallback slot (max 13 characters).');
     }
   }
 
-  writeString(output, OFFSETS.hostname, HOST_SLOT, profile.address);
-  // Erase the old address even when no fallback is supplied; never leave the original server as a fallback.
-  writeString(output, OFFSETS.fallback, FALLBACK_SLOT, fallback);
-  if (extended) output.set(EXTENDED_DISPLACEMENT, OFFSETS.fallbackDisplacement);
-  for (let i = 0; i < 32; i++) output[OFFSETS.publicKey + i] = parseInt(profile.publicKey.slice(i * 2, i * 2 + 2), 16);
+  writeString(output, offs.hostname, HOST_SLOT, cfg.address);
+  writeString(output, offs.fallback, FALLBACK_SLOT, fallback);
+  if (extended) output.set(EXTENDED_DISPLACEMENT, offs.fallbackDisplacement);
+  for (let i = 0; i < 32; i++) output[offs.publicKey + i] = parseInt(cfg.publicKey.slice(i * 2, i * 2 + 2), 16);
 
   const permitted = [
-    [OFFSETS.hostname, OFFSETS.hostname + HOST_SLOT],
-    [OFFSETS.fallback, OFFSETS.fallback + FALLBACK_SLOT],
-    [OFFSETS.publicKey, OFFSETS.publicKey + 32],
-    ...(extended ? [[OFFSETS.fallbackDisplacement, OFFSETS.fallbackDisplacement + 4]] : []),
+    [offs.hostname, offs.hostname + HOST_SLOT],
+    [offs.fallback, offs.fallback + FALLBACK_SLOT],
+    [offs.publicKey, offs.publicKey + 32],
+    ...(extended ? [[offs.fallbackDisplacement, offs.fallbackDisplacement + 4]] : []),
   ];
   for (let i = 0; i < output.length; i++) {
     if (output[i] !== original[i] && !permitted.some(([start, end]) => i >= start && i < end)) {
       throw new Error('Unexpected change outside the permitted ELF ranges. No output was created.');
     }
   }
-  return { bytes: output, address: profile.address, fallback, extended, warnings };
+  return { bytes: output, address: cfg.address, fallback, extended, warnings, profileName: profile.name };
 }
