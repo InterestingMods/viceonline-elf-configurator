@@ -30,7 +30,7 @@ export const ELF_PROFILES = Object.freeze({
     lea: null,
   }),
   r48_15p: Object.freeze({
-    sha256: '26f8f0c615f56552df84c4e5f2a1eaf2946dfc9bfe7356a445c1a329da2f41ef',
+    sha256: '6efec7008197d4effe785f687280487645bb2eaadbf94d7ca20fe682e53a996a',
     size: 15841504,
     offsets: Object.freeze({
       publicKey: 0x4e8060,
