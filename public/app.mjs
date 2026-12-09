@@ -71,13 +71,14 @@ form.addEventListener('submit', async (event) => {
   const startedAtRevision = revision;
   try {
     const file = $('elf').files[0];
-    if (!file) throw new Error('Choose the original LeonidaLoader v0.6 ELF first.');
+    if (!file) throw new Error('Choose the original LeonidaLoader ELF first.');
     const { profile, note } = await resolvePinned(fields());
     showStatus('Checking the original ELF and preparing a configured copy…');
     const result = await patchElf(new Uint8Array(await file.arrayBuffer()), profile, sha256);
     const hash = await sha256(result.bytes);
     if (revision !== startedAtRevision) throw new Error('Settings changed while preparing the file. Create it again.');
-    const filename = result.profileName === 'r48' ? 'fLeonidaLoader_r48_ViceOnline.elf' : 'fLeonidaLoader_v0.6.1.elf';
+    const filenames = { r48: 'fLeonidaLoader_r48_ViceOnline.elf', r48_15p: 'fLeonidaLoader_r48_15p_ViceOnline.elf', v06: 'fLeonidaLoader_v0.6.1.elf' };
+    const filename = filenames[result.profileName] || 'fLeonidaLoader_configured.elf';
     const url = URL.createObjectURL(new Blob([result.bytes], { type: 'application/octet-stream' }));
     const link = document.createElement('a');
     link.href = url; link.download = filename; document.body.appendChild(link); link.click(); link.remove();

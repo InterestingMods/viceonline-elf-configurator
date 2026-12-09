@@ -29,6 +29,20 @@ export const ELF_PROFILES = Object.freeze({
     fallback: '157.180.59.31',
     lea: null,
   }),
+  r48_15p: Object.freeze({
+    sha256: '26f8f0c615f56552df84c4e5f2a1eaf2946dfc9bfe7356a445c1a329da2f41ef',
+    size: 15841504,
+    offsets: Object.freeze({
+      publicKey: 0x4e8060,
+      hostname: 0x4a40ca,
+      fallback: 0x4a6641,
+      fallbackLea: null,
+      fallbackDisplacement: null,
+    }),
+    host: 'wanda227.mikrus.xyz',
+    fallback: '157.180.59.31',
+    lea: null,
+  }),
 });
 
 export const ORIGINAL_SHA256 = ELF_PROFILES.v06.sha256;
@@ -170,23 +184,36 @@ function readCString(bytes, offset, size) {
 
 export function detectElfProfile(bytes) {
   if (!(bytes instanceof Uint8Array)) return null;
+  const matches = [];
   for (const [name, p] of Object.entries(ELF_PROFILES)) {
-    if (bytes.length === p.size) return { name, ...p };
+    if (bytes.length === p.size) matches.push({ name, ...p });
   }
+  if (matches.length === 0) return null;
+  if (matches.length === 1) return matches[0];
   return null;
 }
 
 export async function patchElf(original, config, sha256) {
-  const profile = detectElfProfile(original);
-  if (!profile) {
-    throw new Error('Unsupported ELF: file size does not match any known build (v0.6 or r48).');
+  const candidates = Object.values(ELF_PROFILES).filter(p => original.length === p.size);
+  if (candidates.length === 0) {
+    throw new Error('Unsupported ELF: file size does not match any known build (v0.6, r48, or r48 15p).');
   }
+  let profile;
   if (typeof sha256 === 'function') {
     const originalHash = await sha256(original);
-    if (originalHash.toLowerCase() !== profile.sha256) {
-      throw new Error('Unsupported or modified ELF: SHA-256 does not match known ' + profile.name + ' build.');
+    profile = candidates.find(p => p.sha256 === originalHash.toLowerCase());
+    if (!profile) {
+      const names = candidates.map(c => c.name).join(', ');
+      throw new Error('Unsupported or modified ELF: SHA-256 does not match any known build. Candidates by size: ' + names + '.');
     }
+  } else {
+    if (candidates.length > 1) {
+      throw new Error('Multiple ELF builds match this file size. SHA-256 verification is required.');
+    }
+    profile = candidates[0];
   }
+  const profileName = Object.keys(ELF_PROFILES).find(k => ELF_PROFILES[k] === profile);
+  profile = { name: profileName, ...profile };
   const offs = profile.offsets;
   if (profile.name === 'v06') {
     if (readCString(original, offs.hostname, HOST_SLOT) !== profile.host ||

@@ -4,7 +4,7 @@ import { promises as dns } from 'node:dns';
 import { readFile, open, unlink } from 'node:fs/promises';
 import { GAME_PORT, isIPv4, makeSetupCode, parseSetupCode, patchElf, readProfile } from '../public/core.mjs';
 
-const usage = `ViceOnline ELF Configurator (original LeonidaLoader v0.6 only)
+const usage = `ViceOnline ELF Configurator (v0.6, r48 8p, r48 15p)
 
 Create an ELF:
   node bin/configure.mjs --input original.elf --output configured.elf \\
