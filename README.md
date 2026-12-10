@@ -4,7 +4,7 @@
 
 Create a server-configured copy of the **original LeonidaLoader ELF**. Use the local browser interface or the command-line tool. The program does not contain or distribute the ELF; select your own original copy.
 
-**Get base ELF files from Discord:** Join the [ViceOnline Discord](https://discord.gg/CgPrUcWCz) and check the `#elfs` channel for base ELF files (v0.6, r48 8-player, and r48 15-player variants).
+**Get base ELF files from Discord:** Join the [ViceOnline Discord](https://discord.gg/CgPrUcWCz) and check the `#base-elfs` channel for base ELF files (v0.6, r48 8-player, and r48 15-player variants).
 
 ## What you need
 
