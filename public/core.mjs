@@ -43,6 +43,20 @@ export const ELF_PROFILES = Object.freeze({
     fallback: '157.180.59.31',
     lea: null,
   }),
+  r48_15p_v4: Object.freeze({
+    sha256: 'd338cc97be538e7ca104e9a7a6793362c00e07bf41d4c596325fb5925da6239f',
+    size: 15841504,
+    offsets: Object.freeze({
+      publicKey: 0x4e8060,
+      hostname: 0x4a40ca,
+      fallback: 0x4a6641,
+      fallbackLea: null,
+      fallbackDisplacement: null,
+    }),
+    host: 'wanda227.mikrus.xyz',
+    fallback: '157.180.59.31',
+    lea: null,
+  }),
 });
 
 export const ORIGINAL_SHA256 = ELF_PROFILES.v06.sha256;

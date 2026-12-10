@@ -2,12 +2,17 @@
 
 ![ViceOnline ELF Configurator](screenshot.png)
 
-Create a server-configured copy of the **original LeonidaLoader v0.6 ELF**. Use the local browser interface or the command-line tool. The program does not contain or distribute the ELF; select your own original copy.
+Create a server-configured copy of the **original LeonidaLoader ELF**. Use the local browser interface or the command-line tool. The program does not contain or distribute the ELF; select your own original copy.
+
+**Get base ELF files from Discord:** Join the [ViceOnline Discord](https://discord.gg/CgPrUcWCz) and check the `#elfs` channel for base ELF files (v0.6, r48 8-player, and r48 15-player variants).
 
 ## What you need
 
 - A Linux computer with Node.js 18 or newer, or Docker with the Compose plugin.
-- The exact original `LeonidaLoader_v0.6.elf` (SHA-256 `c4024da2a8e6e1958fb61c83de31e1427ddce7d9740f81f20db515cd6a8dccf0`). Unknown and already-modified versions are rejected.
+- A base ELF file from Discord. Supported variants:
+  - `LeonidaLoader_v0.6.elf` (SHA-256 `c4024da2a8e6e1958fb61c83de31e1427ddce7d9740f81f20db515cd6a8dccf0`)
+  - `LeonidaLoader_r48_ViceOnline8_TEST.elf` (SHA-256 `7ed2ffac44e4620cd51a903d36a184e52c32e8abe39bb8b970dcad492bb1a097`)
+  - `fLeonidaLoader_r48_15p_ViceOnline_v4.elf` (SHA-256 `d338cc97be538e7ca104e9a7a6793362c00e07bf41d4c596325fb5925da6239f`) - **15-player support, no nickname corruption**
 - Your ViceOnline server's **public key** and a server address reachable by the PS5. The server's `server-public.json` contains the public key. It may have `"host": null`; in that case, enter the address yourself.
 
 Never import `server-private.pem` or publish your private key. The public key is normally 64 hexadecimal characters.
